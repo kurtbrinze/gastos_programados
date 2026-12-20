@@ -18,12 +18,26 @@ object Datos {
     fun actualizado(c: Context): Long = prefs(c).getLong("cuando", 0L)
     fun error(c: Context): String = prefs(c).getString("error", "") ?: ""
 
+    /** Mes que muestra el widget (vacío = el mes actual). */
+    fun mes(c: Context): String = prefs(c).getString("mes", "") ?: ""
+    fun moverMes(c: Context, n: Long) {
+        val base = mes(c).ifEmpty { java.time.YearMonth.now().toString() }
+        val nuevo = java.time.YearMonth.parse(base).plusMonths(n)
+        prefs(c).edit().putString("mes", if (nuevo == java.time.YearMonth.now()) "" else nuevo.toString()).apply()
+    }
+    fun nombreMes(c: Context): String {
+        val ym = java.time.YearMonth.parse(mes(c).ifEmpty { java.time.YearMonth.now().toString() })
+        val m = arrayOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+        return m[ym.monthValue - 1] + " " + ym.year
+    }
+
     /** Devuelve null si salió bien, o el mensaje de error. */
     fun traer(c: Context): String? {
         val k = clave(c)
         if (k.length < 8) return guardarError(c, "Falta la clave de sincronización")
         return try {
-            val con = URL(API).openConnection() as HttpURLConnection
+            val m = mes(c)
+            val con = URL(if (m.isEmpty()) API else "$API?mes=$m").openConnection() as HttpURLConnection
             con.connectTimeout = 15000
             con.readTimeout = 20000
             con.setRequestProperty("x-pagos-key", k)
@@ -34,6 +48,7 @@ object Datos {
             when {
                 code in 200..299 -> {
                     JSONObject(body)
+                    if (m != mes(c)) return null // el usuario cambió de mes mientras cargaba
                     prefs(c).edit().putString("json", body).putLong("cuando", System.currentTimeMillis()).putString("error", "").apply()
                     null
                 }
