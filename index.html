@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control de Pagos</title>
+<meta name="theme-color" content="#0D0F12">
+<meta name="description" content="Pagos mensuales programados con totales por rubro y por mes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pagos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(){var t='oscuro';try{t=localStorage.getItem('rz.tema')||t}catch(_){}try{if(top!==self)t=top.localStorage.getItem('rz.tema')||t}catch(_){}document.documentElement.setAttribute('data-tema',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Tema global Rinze: copia local (sin conexión) y la fuente común de todas las apps -->
+<link rel="stylesheet" href="./css/rinze-tema.css">
+<link rel="stylesheet" href="https://centrocontrolpana.vercel.app/tema/rinze-tema.css">
+<!-- Reglas comunes de tablas: ordenar y mover columnas, sin saltos, botones de tamaño fijo -->
+<script src="https://centrocontrolpana.vercel.app/tema/rz-tablas.js" defer></script>
+<link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div class="main-wrap">
+    <header id="topbar" class="topbar"></header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+  <nav id="bottomnav" class="bottomnav"></nav>
+</div>
+<div id="modal-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="./js/app.js"></script>
+</body>
+</html>

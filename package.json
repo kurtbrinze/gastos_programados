@@ -1,0 +1,10 @@
+{
+  "name": "control-pagos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Control de pagos mensuales — Rinze Studio",
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}

@@ -1,0 +1,213 @@
+/* Control de Pagos · Rinze Studio
+   Los colores vienen del tema global Rinze (css/rinze-tema.css como respaldo sin conexión y
+   https://centrocontrolpana.vercel.app/tema/rinze-tema.css, la fuente común de todas las apps). */
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--rz-bg);color:var(--rz-tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--rz-tx3)}
+.hidden{display:none!important}
+:focus-visible{outline:2px solid var(--rz-foco);outline-offset:2px}
+
+#app{display:flex;min-height:100vh}
+.main-wrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.view{flex:1;padding:22px 32px 48px;outline:none;max-width:1100px;width:100%}
+
+/* Barra lateral (laptop) */
+.sidebar{width:228px;flex-shrink:0;background:var(--rz-card);border-right:1px solid var(--rz-card-borde);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px}
+.brand img{width:28px;height:28px}
+.brand b{font-size:18px}
+.nav-item{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:0;background:transparent;color:var(--rz-tx2);font-size:14px;text-align:left;cursor:pointer;width:100%}
+.nav-item:hover{background:var(--rz-act)}
+.nav-item.active{background:var(--rz-elev);color:var(--rz-tx);font-weight:600}
+.nav-item svg,.bn-item svg{width:20px;height:20px;flex-shrink:0}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:0 8px}
+.side-foot .rinze{line-height:0}
+.tema-btn{padding:8px 10px;margin:0 -8px}
+.top-acts{display:flex;align-items:center;gap:6px}
+.tema-movil .t{display:none}
+.version{font-size:11px;color:var(--rz-tx3)}
+
+.topbar{display:none}
+.bottomnav{display:none}
+
+/* Sincronización */
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--rz-tx3);background:none;border:0;padding:0;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--rz-tx3);display:inline-block}
+.dot.ok{background:var(--rz-ok)} .dot.pend{background:var(--rz-warn)} .dot.err{background:var(--rz-crit)}
+
+/* Botones y campos */
+.btn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--rz-elev-borde);background:var(--rz-elev);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.pri{background:var(--rz-pri);color:var(--rz-pri-tx);border-color:var(--rz-pri)}
+.btn.danger{background:transparent;color:var(--rz-crit);border-color:var(--rz-crit-borde)}
+.btn.ghost{background:transparent;border-style:dashed;color:var(--rz-tx2);font-weight:500}
+.btn.sm{height:32px;padding:0 10px;font-size:12px}
+.btn svg{width:18px;height:18px}
+.icon-btn{border:0;background:transparent;cursor:pointer;color:var(--rz-tx2);width:36px;height:36px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-btn:hover{background:var(--rz-act);color:var(--rz-tx)}
+.icon-btn svg{width:20px;height:20px}
+.inp{height:40px;border-radius:10px;border:1px solid var(--rz-elev-borde);background:var(--rz-elev);padding:0 12px;width:100%;min-width:0}
+.inp:focus{outline:2px solid var(--rz-foco);outline-offset:-1px}
+.inp.money{text-align:right;font-variant-numeric:tabular-nums}
+.inp.err{border-color:var(--rz-crit);color:var(--rz-crit)}
+select.inp{padding-right:8px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--rz-tx2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+
+/* Encabezado del mes */
+.mes-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.mes-nav{display:flex;align-items:center;gap:4px}
+.mes-nav h1{font-size:24px;min-width:190px;text-align:center;text-transform:capitalize}
+.mes-tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tc-box{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--rz-tx2)}
+.tc-box .inp{width:84px;height:36px;text-align:right}
+
+/* Tarjetas de resumen */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--rz-card);border:1px solid var(--rz-card-borde);border-radius:12px;padding:14px 16px}
+.kpi .lab{font-size:12px;color:var(--rz-tx3);text-transform:uppercase;letter-spacing:.06em}
+.kpi .val{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.total{border-color:var(--rz-elev-borde)}
+.kpi.ok .val{color:var(--rz-ok)}
+.kpi.pend .val{color:var(--rz-warn)}
+.bar{height:6px;border-radius:3px;background:var(--rz-elev);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rz-ok);border-radius:3px}
+
+/* Rubros */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{text-decoration:none;background:var(--rz-card);border:1px solid var(--rz-card-borde);border-radius:999px;padding:6px 12px;font-size:13px;display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--rz-tx2)}
+.chip b{color:var(--rz-tx);font-variant-numeric:tabular-nums}
+.rubro{background:var(--rz-card);border:1px solid var(--rz-card-borde);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.rubro-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rz-linea)}
+.rubro-h h2{font-size:16px}
+.rubro-h .desc{font-size:12px;color:var(--rz-tx3)}
+.rubro-h .tot{margin-left:auto;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.tbl{width:100%;border-collapse:collapse}
+.tbl.pagos,.tbl.set{table-layout:fixed}
+.w-pag{width:64px}.w-con{width:20%}.w-q{width:19%}.w-usd{width:15%}.w-nota{width:auto}.w-tot{width:140px}
+.w-dia{width:120px}.w-est{width:110px}.w-acc{width:176px}
+.w-rub{width:96px}.w-con2{width:124px}.w-mq{width:100px}.w-mu{width:72px}.w-n{width:66px}.w-mes{width:150px}.w-est2{width:150px}.w-acc2{width:84px}
+.tbl.cuotas{min-width:940px}
+.tbl.cuotas td{padding:6px 4px}.tbl.cuotas .inp{padding:0 8px}
+.est-sub{display:block;font-size:11px;color:var(--rz-tx3);margin-top:3px}
+.tbl th{font-size:11px;font-weight:600;color:var(--rz-tx3);text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:8px 10px;border-bottom:1px solid var(--rz-linea)}
+.tbl td{padding:6px 10px;border-bottom:1px solid var(--rz-linea);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right}
+.tbl .inp{height:36px}
+.c-pag{text-align:center}
+.con-name{font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.con-name svg{width:15px;height:15px;flex:none;color:var(--rz-warn)}
+.con-dia{font-size:11px;color:var(--rz-tx3);display:block;height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Renglón de cálculo con alto fijo: aparecer o desaparecer no mueve la tabla. */
+.calc{font-size:11px;color:var(--rz-tx3);display:block;text-align:right;margin-top:2px;height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.err-t{color:var(--rz-crit)}
+.ro{display:flex;align-items:center;justify-content:flex-end;height:36px;font-variant-numeric:tabular-nums}
+.c-nota .ro{justify-content:flex-start;font-size:13px}
+tr.extra{background:var(--rz-warn-bg)}
+tr.extra .con-name{font-weight:500}
+.invisible{visibility:hidden}
+.h1{font-size:24px}
+tr.pagado .con-name{color:var(--rz-ok)}
+tr.pagado td.tot-cell{color:var(--rz-ok)}
+.tot-cell{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk{width:28px;height:28px;flex:none;border-radius:8px;border:1.5px solid var(--rz-elev-borde);background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;color:transparent}
+.chk svg{width:16px;height:16px}
+.chk.on{background:var(--rz-ok);border-color:var(--rz-ok);color:#0D0F12}
+.rubro-f{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--rz-elev);font-size:13px;color:var(--rz-tx2)}
+.rubro-f b{color:var(--rz-tx);font-size:15px;font-variant-numeric:tabular-nums}
+.gran-total{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:12px;background:var(--rz-pri);color:var(--rz-pri-tx);font-weight:700;font-size:18px;margin-top:6px}
+.gran-total span:last-child{font-size:24px;font-variant-numeric:tabular-nums}
+
+/* Resumen anual */
+.card{background:var(--rz-card);border:1px solid var(--rz-card-borde);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin-bottom:12px}
+.scroll-x{overflow-x:auto}
+.tbl.anual td,.tbl.anual th{white-space:nowrap}
+.tbl.anual td.r,.tbl.anual th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl.anual tr.clic{cursor:pointer}
+.tbl.anual tr.clic:hover td{background:var(--rz-act)}
+.tbl.anual tfoot td{font-weight:700;border-top:2px solid var(--rz-elev-borde)}
+.mini-bar{display:inline-block;height:8px;border-radius:4px;background:var(--rz-tx3);vertical-align:middle;max-width:100%}
+.c-graf{width:140px}
+
+/* Ajustes */
+.set-rubro-h{display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:center;margin-bottom:10px}
+.set-rubro-h .nombre{font-weight:700}
+.acc{white-space:nowrap}
+.acc .icon-btn{width:34px;height:34px}
+.icon-btn.danger{color:var(--rz-crit)}
+.icon-btn:disabled{opacity:.3;cursor:default;background:transparent}
+.tbl.set td{padding:6px 8px}
+.tbl.set + .btn{margin-top:10px}
+tr.off td{opacity:.55}
+.tabs{margin-bottom:16px;flex-wrap:wrap}
+.seg button{display:inline-flex;align-items:center;gap:6px}
+.seg button svg{width:16px;height:16px}
+.card > .btn.pri,.view > .btn.pri{margin-top:4px}
+.off{opacity:.5}
+.hint{font-size:12px;color:var(--rz-tx3);line-height:1.5}
+.seg{display:inline-flex;border:1px solid var(--rz-elev-borde);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 14px;cursor:pointer;color:var(--rz-tx2);font-size:13px}
+.seg button.on{background:var(--rz-elev);color:var(--rz-tx);font-weight:600}
+
+/* Modal y aviso */
+#modal-root .back{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--rz-card);border:1px solid var(--rz-card-borde);border-radius:14px;padding:20px;width:100%;max-width:420px}
+.modal p{margin:0 0 16px;line-height:1.5}
+.modal .row{justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--rz-pri);color:var(--rz-pri-tx);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{padding:24px;text-align:center;color:var(--rz-tx3)}
+
+/* Celular */
+@media (max-width:760px){
+  .sidebar{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--rz-card);border-bottom:1px solid var(--rz-card-borde);position:sticky;top:0;z-index:10}
+  .topbar .brand{padding:0}
+  .topbar .brand img{width:24px;height:24px}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--rz-card);border-top:1px solid var(--rz-card-borde);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
+  .bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--rz-tx3);font-size:11px;cursor:pointer;padding:4px 0}
+  .bn-item.active{color:var(--rz-tx);font-weight:600}
+  .view{padding:14px 12px calc(90px + env(safe-area-inset-bottom))}
+  .mes-head{gap:8px}
+  .mes-nav{width:100%;justify-content:space-between}
+  .mes-nav h1{font-size:20px;min-width:0}
+  .mes-tools{margin-left:0;width:100%;justify-content:space-between}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi.total{grid-column:1/-1}
+  .kpi .val{font-size:22px}
+  /* Cada concepto como tarjeta */
+  .tbl.pagos thead,.tbl.pagos colgroup{display:none}
+  .tbl.pagos,.tbl.pagos tbody{display:block;table-layout:auto}
+  .tbl.pagos tr{display:grid;grid-template-columns:36px 1fr 1fr;grid-template-areas:"chk con tot" "q q usd" "nota nota nota";gap:6px 8px;padding:10px 12px;border-bottom:1px solid var(--rz-linea)}
+  .tbl.pagos tr:last-child{border-bottom:0}
+  .tbl.pagos td{display:block;padding:0;border:0;width:auto}
+  .tbl.pagos td.c-pag{grid-area:chk;align-self:center}
+  .tbl.pagos td.c-con{grid-area:con;align-self:center}
+  .tbl.pagos td.c-tot{grid-area:tot;align-self:center;font-size:16px}
+  .tbl.pagos td.c-q{grid-area:q}
+  .tbl.pagos td.c-usd{grid-area:usd}
+  .tbl.pagos td.c-nota{grid-area:nota}
+  .tbl.pagos td.c-nota .inp{height:34px;font-size:13px}
+  .tbl.pagos td.c-nota .calc{display:none}
+  .tbl.pagos td.c-q .calc,.tbl.pagos td.c-usd .calc{text-align:left}
+  .tbl.pagos .inp{font-size:16px}
+  .gran-total{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5}
+  .set-rubro-h{grid-template-columns:1fr 1fr;}
+  .set-rubro-h .acc{grid-column:1/-1;justify-self:end}
+  .tbl.set:not(.cuotas){table-layout:auto}
+  .tbl.set:not(.cuotas) .w-dia{width:64px}.tbl.set:not(.cuotas) .w-est{width:0}.tbl.set:not(.cuotas) th:nth-child(3),.tbl.set:not(.cuotas) td:nth-child(3){display:none}
+  .tbl.set:not(.cuotas) .w-acc{width:auto}
+  .acc .icon-btn{width:30px;height:30px}
+  .h1{font-size:20px}
+}
+@media print{
+  .sidebar,.topbar,.bottomnav,.mes-tools,.btn,.icon-btn{display:none!important}
+  .view{padding:0}
+}
