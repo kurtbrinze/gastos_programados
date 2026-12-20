@@ -64,7 +64,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Para agregar el widget: mantén presionada la pantalla de inicio → Widgets → Pagos → Pagos pendientes. Se actualiza solo cada 30 minutos y al tocar el botón de actualizar del widget."
+            android:text="Para agregar el widget: mantén presionada la pantalla de inicio → Widgets → Pagos Widget → Pagos pendientes. Se actualiza solo cada 30 minutos y al tocar el botón de actualizar del widget."
             android:textColor="@color/tx3"
             android:textSize="13sp" />
     </LinearLayout>

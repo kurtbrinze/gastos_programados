@@ -74,7 +74,7 @@ class PagosWidget : AppWidgetProvider() {
                     v.setTextViewText(R.id.titulo, "Pagos pendientes")
                     v.setTextViewText(R.id.total, "—")
                     v.setTextViewText(R.id.sub, err)
-                    v.setTextViewText(R.id.vacio, if (Datos.clave(c).isEmpty()) "Abre la app Pagos y escribe tu clave de sincronización" else "Toca actualizar para cargar los pagos")
+                    v.setTextViewText(R.id.vacio, if (Datos.clave(c).isEmpty()) "Abre la app Pagos Widget y escribe tu clave de sincronización" else "Toca actualizar para cargar los pagos")
                 } else {
                     val n = j.optJSONArray("items")?.length() ?: 0
                     v.setTextViewText(R.id.titulo, "Pendiente · " + j.optString("mesNombre"))
