@@ -6,8 +6,9 @@
    (rz-tablas.js: ordenar/mover columnas, sin saltos, botones de tamaño fijo). */
 'use strict';
 
-const VERSION = 'V.3';
+const VERSION = 'V.4';
 const CHANGELOG = [
+  ['V.4', '2026-12-20', 'Títulos de las columnas centrados en todas las tablas.'],
   ['V.3', '2026-12-20', 'Pagos del mes: columna propia para la conversión del $ a Q (Monto Q · Monto $ · $ en Q · Nota · Total Q), con encabezados alineados a cada columna.'],
   ['V.2', '2026-12-20', 'Módulo Parámetros: rubros y conceptos (agregar, cambiar, ocultar, ordenar y quitar), cuotas extraordinarias por rubro o concepto (monto, número de cuotas y primer mes; aparecen solas en cada mes con su número de cuota) y tipo de cambio general y por mes. Botón de tema oscuro/claro en la barra. Tablas de ancho fijo que no saltan al escribir; Enter baja al mismo campo de la siguiente fila. Reglas de tablas de Rinze (ordenar y mover columnas). Enero 2027: Mant C Q1,245 + cuota extraordinaria Q350 (6/6); ACF sin monto.'],
   ['V.1', '2026-12-20', 'Primera versión: pagos del mes por rubro con montos en Q y en $, sumas en la casilla (41.99+222.07), marca de pagado, totales por rubro y del mes, resumen anual, copiar el mes anterior, respaldo y sincronización entre celular y laptop.'],

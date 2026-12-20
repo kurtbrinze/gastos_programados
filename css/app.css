@@ -99,6 +99,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--rz
 .tbl td{padding:6px 10px;border-bottom:1px solid var(--rz-linea);vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
 .tbl .r{text-align:right}
+.tbl th,.tbl th.r{text-align:center}
 .tbl .inp{height:36px}
 .c-pag{text-align:center}
 .con-name{font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
