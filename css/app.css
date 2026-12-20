@@ -126,6 +126,31 @@ tr.pagado td.tot-cell{color:var(--rz-ok)}
 .gran-total{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:12px;background:var(--rz-pri);color:var(--rz-pri-tx);font-weight:700;font-size:18px;margin-top:6px}
 .gran-total span:last-child{font-size:24px;font-variant-numeric:tabular-nums}
 
+/* Por fecha */
+.fx-tot{font-size:14px;color:var(--rz-tx2)}.fx-tot b{color:var(--rz-tx);font-variant-numeric:tabular-nums}
+.fx-aviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;border-radius:12px;background:var(--rz-card);border:1px dashed var(--rz-elev-borde);font-size:13px;color:var(--rz-tx2)}
+.fx-aviso svg{width:18px;height:18px;flex:none;color:var(--rz-warn)}.fx-aviso span{flex:1;min-width:200px}
+.fx-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fx-item{display:grid;grid-template-columns:36px 1fr 92px;align-items:center;gap:10px;padding:10px 12px;min-height:64px;background:var(--rz-card);border:1px solid var(--rz-card-borde);border-left:3px solid transparent;border-radius:10px}
+.fx-item.pronto{border-left-color:var(--rz-warn)}
+.fx-item.hoy,.fx-item.vencido{border-left-color:var(--rz-crit)}
+.fx-main{min-width:0}
+.fx-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.fx-rub{font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--rz-tx3);text-transform:uppercase}
+.fx-det{color:var(--rz-tx2);font-variant-numeric:tabular-nums}
+.fx-s{display:flex;align-items:center;gap:8px;margin-top:4px;height:22px;font-size:12px;color:var(--rz-tx3);white-space:nowrap;overflow:hidden}
+.fx-s svg{width:13px;height:13px;flex:none}
+.fx-nota{overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.fx-dia{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--rz-tx3);text-transform:uppercase;letter-spacing:.05em}
+.fx-dia .inp{width:52px;height:34px;padding:0 8px;text-align:center}
+.fx-dia .inp.cambiado{border-color:var(--rz-warn)}
+.fx-item.pagado .fx-t b,.fx-item.pagado .fx-det{text-decoration:line-through;color:var(--rz-tx3)}
+.fx-item.pagado{opacity:.75}
+.fx-comp summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;margin-bottom:8px;border-radius:8px;background:var(--rz-card);border:1px solid var(--rz-card-borde);font-weight:600;font-size:14px}
+.fx-comp summary::-webkit-details-marker{display:none}
+.fx-comp summary svg{width:16px;height:16px;transition:transform .15s}
+.fx-comp:not([open]) summary svg{transform:rotate(-90deg)}
+
 /* Resumen anual */
 .card{background:var(--rz-card);border:1px solid var(--rz-card-borde);border-radius:12px;padding:16px;margin-bottom:14px}
 .card h2{font-size:16px;margin-bottom:12px}
@@ -203,6 +228,10 @@ tr.off td{opacity:.55}
   .tbl.pagos td.c-nota .calc{display:none}
   .tbl.pagos td.c-q .calc,.tbl.pagos td.c-usd .calc{text-align:left}
   .tbl.pagos .inp{font-size:16px}
+  .fx-item{grid-template-columns:32px 1fr 64px;gap:8px;padding:10px}
+  .fx-dia span{display:none}
+  .fx-t{white-space:normal;font-size:14px}
+  .fx-det{display:block}
   .gran-total{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5}
   .set-rubro-h{grid-template-columns:1fr 1fr;}
   .set-rubro-h .acc{grid-column:1/-1;justify-self:end}

@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Control de pagos mensuales — Rinze Studio",
   "dependencies": {
-    "@vercel/blob": "^2.0.0"
+    "@vercel/blob": "^2.0.0",
+    "web-push": "^3.6.7"
   }
 }

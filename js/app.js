@@ -6,8 +6,9 @@
    (rz-tablas.js: ordenar/mover columnas, sin saltos, botones de tamaño fijo). */
 'use strict';
 
-const VERSION = 'V.4';
+const VERSION = 'V.5';
 const CHANGELOG = [
+  ['V.5', '2026-12-20', 'Vista Por fecha: los pagos del mes ordenados por día de pago, con el monto ya calculado, vencidos y próximos resaltados y los completados abajo. Marcar ahí también marca Pagado en el mes. El día sale de Parámetros y se puede cambiar sólo para un mes. Recordatorios en el celular y la laptop 5 días antes y el día de pago si no está pagado.'],
   ['V.4', '2026-12-20', 'Títulos de las columnas centrados en todas las tablas.'],
   ['V.3', '2026-12-20', 'Pagos del mes: columna propia para la conversión del $ a Q (Monto Q · Monto $ · $ en Q · Nota · Total Q), con encabezados alineados a cada columna.'],
   ['V.2', '2026-12-20', 'Módulo Parámetros: rubros y conceptos (agregar, cambiar, ocultar, ordenar y quitar), cuotas extraordinarias por rubro o concepto (monto, número de cuotas y primer mes; aparecen solas en cada mes con su número de cuota) y tipo de cambio general y por mes. Botón de tema oscuro/claro en la barra. Tablas de ancho fijo que no saltan al escribir; Enter baja al mismo campo de la siguiente fila. Reglas de tablas de Rinze (ordenar y mover columnas). Enero 2027: Mant C Q1,245 + cuota extraordinaria Q350 (6/6); ACF sin monto.'],
@@ -74,6 +75,8 @@ const ICON = {
   imprimir: '<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   luna: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  fechas: '<path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M8.5 15l2 2 4-4"/>',
+  campana: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   extra: '<path d="M7 4v8a3 3 0 0 0 3 3h9M15 11l4 4-4 4"/>',
 };
 const ic = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -217,6 +220,12 @@ function seed() {
     if (m1 && (m1._u || 0) <= 1) S.col.meses[SEED.mes] = { id: SEED.mes, tc: '', _u: T }; // usa el general
     localStorage.setItem('pagos.seeded2', '1');
   }
+  if (!localStorage.getItem('pagos.seeded3')) {
+    // Días de pago tomados de la lista de pagos de To Do (sólo en conceptos sin cambios del usuario).
+    const DIAS = { 'c-tc-8948': '7', 'c-tc-bac': '8', 'c-tc-999': '9', 'c-tc-interb': '19', 'c-tc-ficohsa': '24', 'c-ee-cortijo': '4', 'c-ee-ll': '16' };
+    Object.entries(DIAS).forEach(([id, dia]) => { const c = S.col.conceptos[id]; if (c && !c._d && (c._u || 0) <= 2 && !c.dia) S.col.conceptos[id] = Object.assign({}, c, { dia, _u: 3 }); });
+    localStorage.setItem('pagos.seeded3', '1');
+  }
   persist(false);
 }
 
@@ -234,8 +243,8 @@ addEventListener('message', (e) => { if (e.data && e.data.tipo === 'cc:tema' && 
 
 /* ---------------- Interfaz ---------------- */
 const ui = { view: 'mes', mes: localStorage.getItem(LS_MES) || '', anio: '', ptab: 'rubros' };
-const NAV = [['mes', 'Mes', 'mes'], ['anual', 'Resumen anual', 'anual'], ['param', 'Parámetros', 'param'], ['ajustes', 'Ajustes', 'ajustes']];
-const NAV_C = { mes: 'Mes', anual: 'Anual', param: 'Parámetros', ajustes: 'Ajustes' };
+const NAV = [['mes', 'Mes', 'mes'], ['fechas', 'Por fecha', 'fechas'], ['anual', 'Resumen anual', 'anual'], ['param', 'Parámetros', 'param'], ['ajustes', 'Ajustes', 'ajustes']];
+const NAV_C = { mes: 'Mes', fechas: 'Fechas', anual: 'Anual', param: 'Parámetros', ajustes: 'Ajustes' };
 
 function shell() {
   $('#sidebar').innerHTML = `<div class="brand"><img src="icons/favicon.svg" alt=""><b>Control de Pagos</b></div>
@@ -249,6 +258,7 @@ function render() {
   shell();
   const v = $('#view');
   if (ui.view === 'mes') v.innerHTML = viewMes();
+  else if (ui.view === 'fechas') v.innerHTML = viewFechas();
   else if (ui.view === 'anual') v.innerHTML = viewAnual();
   else if (ui.view === 'param') v.innerHTML = viewParam();
   else v.innerHTML = viewAjustes();
@@ -370,6 +380,137 @@ async function copiarAnterior() {
   toast(n ? `Se copiaron ${n} pagos de ${mesNombre(ant)}.` : 'No había nada que copiar');
 }
 
+/* ----- Vista: Por fecha (como la lista de pagos de To Do, armada sola con los datos del mes) ----- */
+const DIAS_C = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const AVISO_DIAS = 5;
+const diasDelMes = (mes) => { const [y, m] = mes.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const isoUTC = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const diasEntre = (a, b) => Math.round((isoUTC(b) - isoUTC(a)) / 864e5);
+const fechaCorta = (iso) => { const [y, m, d] = iso.split('-').map(Number); return DIAS_C[new Date(y, m - 1, d).getDay()] + ' ' + d + ' ' + MESES_C[m - 1].toLowerCase(); };
+function diaValido(v) { const n = parseInt(v, 10); return n >= 1 && n <= 31 ? n : 0; }
+/* Todos los pagos con monto (o ya marcados) de un mes, con su fecha de pago. */
+function itemsMes(mes) {
+  const tc = tcMes(mes), out = [], dm = diasDelMes(mes);
+  const fecha = (dia) => (dia ? mes + '-' + String(Math.min(dia, dm)).padStart(2, '0') : '');
+  rubros().forEach((r) => {
+    conceptos(r.id).forEach((c) => {
+      const p = pago(mes, c.id) || {}, monto = montoPago(p, tc);
+      if (!monto && !p.pagado) return;
+      const q = evalExpr(p.q) || 0, u = evalExpr(p.usd) || 0;
+      const det = q && u ? `Q${fmtN(q)} + $${fmtN(u)} = Q${fmtN(monto)}` : u ? `$${fmtN(u)} = Q${fmtN(monto)}` : `Q${fmtN(monto)}`;
+      const dia = diaValido(p.dia) || diaValido(c.dia);
+      out.push({ con: c.id, nombre: c.nombre, rubro: r.nombre, monto, det, nota: p.nota || '', pagado: !!p.pagado, diaPropio: diaValido(p.dia), diaBase: diaValido(c.dia), fecha: fecha(dia) });
+    });
+    cuotasMes(mes, r.id).forEach((qq) => {
+      const con = 'q-' + qq.id, p = pago(mes, con) || {}, c = get('conceptos', qq.concepto), monto = montoCuota(qq, tc);
+      const dia = diaValido(p.dia) || diaValido(c && c.dia);
+      out.push({ con, cuota: true, nombre: (qq.desc || 'Cuota extraordinaria') + (c ? ' ' + c.nombre : ''), rubro: r.nombre, monto, det: `Q${fmtN(monto)} · cuota ${cuotaEn(qq, mes)} de ${qq.cuotas}`, nota: '', pagado: !!p.pagado, diaPropio: diaValido(p.dia), diaBase: diaValido(c && c.dia), fecha: fecha(dia) });
+    });
+  });
+  const hoy = hoyISO();
+  out.forEach((it) => {
+    it.falta = it.fecha ? diasEntre(hoy, it.fecha) : null;
+    it.estado = it.pagado ? 'ok' : it.falta === null ? '' : it.falta < 0 ? 'vencido' : it.falta === 0 ? 'hoy' : it.falta <= AVISO_DIAS ? 'pronto' : '';
+  });
+  return out.sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999') || b.monto - a.monto);
+}
+function viewFechas() {
+  const mes = ui.mes, its = itemsMes(mes);
+  const pend = its.filter((i) => !i.pagado), comp = its.filter((i) => i.pagado);
+  const sinFecha = pend.filter((i) => !i.fecha).length;
+  const totPend = pend.reduce((a, i) => a + i.monto, 0);
+  const av = avisosEstado();
+  const avTxt = { bloq: 'Los avisos están bloqueados en este navegador. Permítelos en la configuración del sitio.', nokey: 'Para recibir recordatorios 5 días antes y el día de pago, activa primero la sincronización.', nosup: 'Este navegador no permite avisos. Instala la app desde Chrome.', off: 'Recibe un aviso 5 días antes y el día de pago si no está pagado.' }[av];
+  const avBtn = av === 'off' ? '<button class="btn sm pri" data-act="avisos-on">Activar avisos</button>' : av === 'nokey' ? '<button class="btn sm" data-go="ajustes">Ir a Ajustes</button>' : '';
+  return `<div class="mes-head">
+    <div class="mes-nav"><button class="icon-btn" data-act="mes-prev" aria-label="Mes anterior">${ic('izq')}</button><h1>${esc(mesNombre(mes))}</h1><button class="icon-btn" data-act="mes-next" aria-label="Mes siguiente">${ic('der')}</button></div>
+    <div class="mes-tools"><span class="fx-tot">Pendiente <b>${Q(totPend)}</b></span><button class="btn sm ghost${mes === mesId() ? ' invisible' : ''}" data-act="mes-hoy">Mes actual</button></div></div>
+  ${av !== 'on' ? `<div class="fx-aviso">${ic('campana')}<span>${avTxt}</span>${avBtn}</div>` : ''}
+  ${its.length ? '' : '<div class="empty card">Este mes no tiene pagos con monto. Anótalos en la vista Mes.</div>'}
+  ${pend.length ? `<div class="fx-list">${pend.map(filaFecha).join('')}</div>` : its.length ? '<div class="empty card">Todo pagado este mes.</div>' : ''}
+  ${sinFecha ? `<p class="hint">${sinFecha === 1 ? 'Un pago no tiene' : sinFecha + ' pagos no tienen'} día de pago. Escríbelo en la casilla Día (sólo este mes) o en Parámetros (todos los meses).</p>` : ''}
+  ${comp.length ? `<details class="fx-comp" open><summary>${ic('abajo')}Completados <span class="rz-badge">${comp.length}</span></summary><div class="fx-list">${comp.map(filaFecha).join('')}</div></details>` : ''}`;
+}
+function filaFecha(it) {
+  const n = Math.abs(it.falta), dd = n === 1 ? 'día' : 'días';
+  const badge = it.pagado ? '' : it.estado === 'vencido' ? `<span class="rz-badge crit">Vencido hace ${n} ${dd}</span>` : it.estado === 'hoy' ? '<span class="rz-badge crit">Hoy</span>' : it.estado === 'pronto' ? `<span class="rz-badge warn">En ${n} ${dd}</span>` : '';
+  return `<div class="fx-item ${it.estado}${it.pagado ? ' pagado' : ''}" data-fcon="${esc(it.con)}">
+    <button class="chk${it.pagado ? ' on' : ''}" data-act="f-pagado" aria-pressed="${it.pagado}" aria-label="Marcar ${esc(it.nombre)} como pagado">${ic('check')}</button>
+    <div class="fx-main"><div class="fx-t"><span class="fx-rub">${esc(it.rubro)}</span> <b>${esc(it.nombre)}</b> <span class="fx-det">${esc(it.det)}</span></div>
+      <div class="fx-s">${ic('mes')}<span>${it.fecha ? esc(fechaCorta(it.fecha)) : 'Sin día de pago'}</span>${badge}${it.nota ? `<span class="fx-nota">${esc(it.nota)}</span>` : ''}</div></div>
+    <label class="fx-dia" title="${it.diaBase ? 'Día de pago normal: ' + it.diaBase + '. Cambiarlo aquí sólo afecta este mes.' : 'Día de pago de este mes'}"><span>Día</span><input class="inp money${it.diaPropio && it.diaPropio !== it.diaBase ? ' cambiado' : ''}" data-fdia inputmode="numeric" maxlength="2" value="${it.diaPropio || it.diaBase || ''}" placeholder="—" aria-label="Día de pago de ${esc(it.nombre)} en este mes"></label>
+  </div>`;
+}
+function marcarPagado(mes, con, on) {
+  const id = pagoId(mes, con);
+  put('pagos', Object.assign({ id, mes, concepto: con, q: '', usd: '', nota: '' }, get('pagos', id) || {}, { pagado: on, fechaPago: on ? hoyISO() : '' }));
+}
+function cambiarDia(mes, con, v) {
+  const cId = con.startsWith('q-') ? (get('cuotas', con.slice(2)) || {}).concepto : con;
+  const base = diaValido((get('conceptos', cId) || {}).dia), d = diaValido(v), id = pagoId(mes, con);
+  const r = Object.assign({ id, mes, concepto: con, q: '', usd: '', nota: '' }, get('pagos', id) || {});
+  r.dia = d && d !== base ? String(d) : '';
+  put('pagos', r);
+}
+
+/* ----- Recordatorios (notificaciones push) ----- */
+const LS_AVISOS = 'pagos.avisos';
+function avisosEstado() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return 'nosup';
+  if (Notification.permission === 'denied') return 'bloq';
+  if (!localStorage.getItem(LS_KEY)) return 'nokey';
+  return Notification.permission === 'granted' && localStorage.getItem(LS_AVISOS) === '1' ? 'on' : 'off';
+}
+const b64u = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+const equipoNombre = () => { const u = navigator.userAgent; return /Android/i.test(u) ? 'Android' : /iPhone|iPad/i.test(u) ? 'iPhone' : /Windows/i.test(u) ? 'Windows' : /Mac/i.test(u) ? 'Mac' : 'Equipo'; };
+async function activarAvisos() {
+  const key = localStorage.getItem(LS_KEY);
+  if (!key) { go('ajustes'); return toast('Primero activa la sincronización con tu clave'); }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { render(); return toast('No se dio permiso para avisos'); }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const { publicKey } = await fetch('api/push', { cache: 'no-store' }).then((r) => r.json());
+    if (!publicKey) throw new Error('sin llave');
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(publicKey) });
+    const r = await fetch('api/push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pagos-key': key }, body: JSON.stringify({ sub: sub.toJSON(), equipo: equipoNombre() }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    localStorage.setItem(LS_AVISOS, '1'); render(); toast('Avisos activados en este equipo');
+    avisosLocales();
+  } catch (e) { console.warn('push', e); toast('No se pudieron activar los avisos. Revisa la conexión.'); }
+}
+async function desactivarAvisos() {
+  const key = localStorage.getItem(LS_KEY);
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { if (key) await fetch('api/push', { method: 'DELETE', headers: { 'Content-Type': 'application/json', 'x-pagos-key': key }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); }
+  } catch (_) {}
+  localStorage.removeItem(LS_AVISOS); render(); toast('Avisos desactivados en este equipo');
+}
+async function probarAviso() {
+  const key = localStorage.getItem(LS_KEY);
+  const r = await fetch('api/push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-pagos-key': key }, body: JSON.stringify({ probar: true }) }).catch(() => null);
+  const j = r && r.ok ? await r.json() : null;
+  toast(j ? `Aviso de prueba enviado a ${j.enviados} ${j.enviados === 1 ? 'equipo' : 'equipos'}` : 'No se pudo enviar el aviso de prueba');
+}
+/* Respaldo local: al abrir la app avisa de lo que vence hoy o en 5 días. Usa la misma etiqueta que el aviso del servidor, así no se duplica. */
+async function avisosLocales() {
+  if (avisosEstado() !== 'on') return;
+  const hoy = hoyISO(), hechos = JSON.parse(localStorage.getItem('pagos.avisados') || '{}');
+  const reg = await navigator.serviceWorker.ready;
+  for (const m of [hoy.slice(0, 7), mesMas(hoy.slice(0, 7), 1)]) for (const it of itemsMes(m)) {
+    if (it.pagado || !it.fecha || (it.falta !== 0 && it.falta !== AVISO_DIAS)) continue;
+    const tag = `pago-${it.fecha}-${it.con}-${it.falta === 0 ? 'hoy' : 'antes'}`;
+    if (hechos[tag]) continue;
+    hechos[tag] = hoy;
+    await reg.showNotification(it.falta === 0 ? `Hoy vence: ${it.rubro} ${it.nombre}` : `En ${AVISO_DIAS} días: ${it.rubro} ${it.nombre}`, { body: `${it.det} · ${fechaCorta(it.fecha)}`, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#fechas' } });
+  }
+  Object.keys(hechos).forEach((k) => { if (diasEntre(hechos[k], hoy) > 40) delete hechos[k]; });
+  localStorage.setItem('pagos.avisados', JSON.stringify(hechos));
+}
+
 /* ----- Vista: Resumen anual ----- */
 function viewAnual() {
   const anios = [...new Set(all('pagos').map((p) => p.mes.slice(0, 4)).concat([ui.mes.slice(0, 4)]))].sort();
@@ -476,6 +617,10 @@ function viewAjustes() {
       ${key ? '<button class="btn" data-act="sync-now">Sincronizar ahora</button><button class="btn danger" data-act="sync-off">Desactivar</button>' : ''}</div>
     <p class="hint" style="margin-top:10px">Estado: <span data-synctext></span></p>
   </div>
+  <div class="card"><h2>Recordatorios de pago</h2>
+    <p class="hint">Aviso en este equipo 5 días antes de la fecha de pago y el mismo día si todavía no está marcado como pagado. Actívalo en el celular y en la laptop. El día de pago de cada concepto se configura en Parámetros.</p>
+    <div class="row">${(() => { const a = avisosEstado(); return a === 'on' ? '<span class="rz-badge ok">Activos en este equipo</span><button class="btn" data-act="avisos-probar">Enviar aviso de prueba</button><button class="btn danger" data-act="avisos-off">Desactivar</button>' : a === 'off' ? '<button class="btn pri" data-act="avisos-on">Activar avisos en este equipo</button>' : a === 'nokey' ? '<span class="muted">Primero activa la sincronización (arriba).</span>' : a === 'bloq' ? '<span class="rz-badge crit">Bloqueados</span><span class="muted">Permite las notificaciones de este sitio en la configuración del navegador.</span>' : '<span class="muted">Este navegador no permite avisos.</span>'; })()}</div>
+  </div>
   <div class="card"><h2>Apariencia</h2><div class="seg"><button class="${tema === 'oscuro' ? 'on' : ''}" data-act="tema-set" data-v="oscuro">${ic('luna')}Oscuro</button><button class="${tema === 'claro' ? 'on' : ''}" data-act="tema-set" data-v="claro">${ic('sol')}Claro</button></div></div>
   <div class="card"><h2>Respaldo</h2><div class="row"><button class="btn" data-act="backup">Descargar respaldo (.json)</button><button class="btn" data-act="restore">Cargar respaldo</button></div></div>
   <div class="card"><h2>Versiones</h2><table class="tbl" data-rz-no><tbody>${CHANGELOG.map(([v, f, t]) => `<tr><td style="width:60px"><b>${v}</b></td><td style="width:100px" class="muted">${f}</td><td>${esc(t)}</td></tr>`).join('')}</tbody></table>
@@ -493,6 +638,7 @@ document.addEventListener('change', (ev) => {
   if (el.dataset.f) { const tr = el.closest('tr[data-con]'); editPago(tr.dataset.con, el.dataset.f, el.value.trim(), true); }
   else if (el.id === 'tc') { const m = Object.assign({ id: ui.mes }, get('meses', ui.mes) || {}); m.tc = el.value.trim(); put('meses', m); refreshTotals(); }
   else if (el.id === 'tc-general') { const v = el.value.trim(); if (!evalExpr(v)) { el.classList.add('err'); return toast('Escribe un tipo de cambio válido'); } put('config', Object.assign(config(), { tc: v })); el.classList.remove('err'); toast('Tipo de cambio general: Q' + fmtN(evalExpr(v)) + ' por $1'); }
+  else if (el.hasAttribute && el.hasAttribute('data-fdia')) { const v = el.value.trim(); if (v && !diaValido(v)) { el.classList.add('err'); return toast('Escribe un día del 1 al 31'); } cambiarDia(ui.mes, el.closest('[data-fcon]').dataset.fcon, v); render(); }
   else if (el.id === 'anio') { ui.anio = el.value; render(); }
   else if (el.dataset.rf) { const r = get('rubros', el.closest('[data-rubro]').dataset.rubro); r[el.dataset.rf] = el.value.trim(); put('rubros', r); }
   else if (el.dataset.cf) { const c = get('conceptos', el.closest('[data-concepto]').dataset.concepto); c[el.dataset.cf] = el.value.trim(); put('conceptos', c); }
@@ -527,6 +673,10 @@ document.addEventListener('click', async (ev) => {
     case 'mes-next': setMes(mesMas(ui.mes, 1)); render(); break;
     case 'mes-hoy': setMes(mesId()); render(); break;
     case 'copiar-ant': await copiarAnterior(); break;
+    case 'f-pagado': { const con = b.closest('[data-fcon]').dataset.fcon, p = pago(ui.mes, con) || {}; marcarPagado(ui.mes, con, !p.pagado); render(); break; }
+    case 'avisos-on': await activarAvisos(); break;
+    case 'avisos-off': await desactivarAvisos(); break;
+    case 'avisos-probar': await probarAviso(); break;
     case 'pagado': {
       const con = b.closest('tr[data-con]').dataset.con, p = pago(ui.mes, con) || {};
       const on = !p.pagado;
@@ -663,9 +813,11 @@ if (!ui.mes) {
   setMes(m);
 }
 ponerTema(temaActual());
+if (location.hash === '#fechas') ui.view = 'fechas';
+window.addEventListener('hashchange', () => { if (location.hash === '#fechas') go('fechas'); });
 render();
-if (localStorage.getItem(LS_KEY)) syncNow();
+if (localStorage.getItem(LS_KEY)) syncNow().finally(() => avisosLocales().catch(() => {})); else avisosLocales().catch(() => {});
 window.addEventListener('online', () => { syncErr = false; syncNow(); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncNow(); avisosLocales().catch(() => {}); } });
 setInterval(() => { if (document.visibilityState === 'visible' && !isTyping()) syncNow(); }, 60000);
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

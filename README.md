@@ -17,3 +17,9 @@ Datos en el navegador (localStorage); con la clave de Ajustes se copian a Vercel
 Proyecto de Vercel enlazado a este repositorio: cada `push` a `main` se publica solo. Requiere un Blob store conectado (`BLOB_READ_WRITE_TOKEN`).
 
 Versiones: ver `CHANGELOG` en `js/app.js` (y Ajustes → Versiones dentro de la app).
+
+## Por fecha y recordatorios (V.5)
+
+- Vista **Por fecha**: pagos del mes con monto, ordenados por día de pago (día del concepto en Parámetros, o el día propio de ese mes). Marcar ahí también marca Pagado en el mes.
+- **Recordatorios push**: cada equipo se suscribe en Ajustes (necesita la clave de sincronización). `api/push.js` guarda la suscripción en Blob (`push/<ns>/`). `api/recordatorios.js` corre a diario con Vercel Cron (14:00 UTC = 8:00 Guatemala) y avisa lo que vence en 5 días y lo que vence hoy sin pagar.
+- Variables de entorno: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`.
