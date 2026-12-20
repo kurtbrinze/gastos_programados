@@ -89,7 +89,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--rz
 .rubro-h .tot{margin-left:auto;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .tbl{width:100%;border-collapse:collapse}
 .tbl.pagos,.tbl.set{table-layout:fixed}
-.w-pag{width:64px}.w-con{width:20%}.w-q{width:19%}.w-usd{width:15%}.w-nota{width:auto}.w-tot{width:140px}
+.w-pag{width:64px}.w-con{width:18%}.w-q{width:16%}.w-usd{width:12%}.w-cq{width:12%}.w-nota{width:auto}.w-tot{width:140px}
 .w-dia{width:120px}.w-est{width:110px}.w-acc{width:176px}
 .w-rub{width:96px}.w-con2{width:124px}.w-mq{width:100px}.w-mu{width:72px}.w-n{width:66px}.w-mes{width:150px}.w-est2{width:150px}.w-acc2{width:84px}
 .tbl.cuotas{min-width:940px}
@@ -109,6 +109,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--rz
 .err-t{color:var(--rz-crit)}
 .ro{display:flex;align-items:center;justify-content:flex-end;height:36px;font-variant-numeric:tabular-nums}
 .c-nota .ro{justify-content:flex-start;font-size:13px}
+.c-cq .ro{color:var(--rz-tx2)}
 tr.extra{background:var(--rz-warn-bg)}
 tr.extra .con-name{font-weight:500}
 .invisible{visibility:hidden}
@@ -185,7 +186,7 @@ tr.off td{opacity:.55}
   /* Cada concepto como tarjeta */
   .tbl.pagos thead,.tbl.pagos colgroup{display:none}
   .tbl.pagos,.tbl.pagos tbody{display:block;table-layout:auto}
-  .tbl.pagos tr{display:grid;grid-template-columns:36px 1fr 1fr;grid-template-areas:"chk con tot" "q q usd" "nota nota nota";gap:6px 8px;padding:10px 12px;border-bottom:1px solid var(--rz-linea)}
+  .tbl.pagos tr{display:grid;grid-template-columns:36px 1fr 1fr 1fr;grid-template-areas:"chk con tot tot" "q q usd cq" "nota nota nota nota";gap:6px 8px;padding:10px 12px;border-bottom:1px solid var(--rz-linea)}
   .tbl.pagos tr:last-child{border-bottom:0}
   .tbl.pagos td{display:block;padding:0;border:0;width:auto}
   .tbl.pagos td.c-pag{grid-area:chk;align-self:center}
@@ -193,6 +194,9 @@ tr.off td{opacity:.55}
   .tbl.pagos td.c-tot{grid-area:tot;align-self:center;font-size:16px}
   .tbl.pagos td.c-q{grid-area:q}
   .tbl.pagos td.c-usd{grid-area:usd}
+  .tbl.pagos td.c-cq{grid-area:cq}
+  .tbl.pagos td.c-cq .ro{height:auto;min-height:36px;color:var(--rz-tx2)}
+  .tbl.pagos td.c-cq .ro:not(:empty)::before{content:'= Q ';margin-right:2px}
   .tbl.pagos td.c-nota{grid-area:nota}
   .tbl.pagos td.c-nota .inp{height:34px;font-size:13px}
   .tbl.pagos td.c-nota .calc{display:none}

@@ -6,8 +6,9 @@
    (rz-tablas.js: ordenar/mover columnas, sin saltos, botones de tamaño fijo). */
 'use strict';
 
-const VERSION = 'V.2';
+const VERSION = 'V.3';
 const CHANGELOG = [
+  ['V.3', '2026-12-20', 'Pagos del mes: columna propia para la conversión del $ a Q (Monto Q · Monto $ · $ en Q · Nota · Total Q), con encabezados alineados a cada columna.'],
   ['V.2', '2026-12-20', 'Módulo Parámetros: rubros y conceptos (agregar, cambiar, ocultar, ordenar y quitar), cuotas extraordinarias por rubro o concepto (monto, número de cuotas y primer mes; aparecen solas en cada mes con su número de cuota) y tipo de cambio general y por mes. Botón de tema oscuro/claro en la barra. Tablas de ancho fijo que no saltan al escribir; Enter baja al mismo campo de la siguiente fila. Reglas de tablas de Rinze (ordenar y mover columnas). Enero 2027: Mant C Q1,245 + cuota extraordinaria Q350 (6/6); ACF sin monto.'],
   ['V.1', '2026-12-20', 'Primera versión: pagos del mes por rubro con montos en Q y en $, sumas en la casilla (41.99+222.07), marca de pagado, totales por rubro y del mes, resumen anual, copiar el mes anterior, respaldo y sincronización entre celular y laptop.'],
 ];
@@ -255,7 +256,7 @@ function render() {
 function go(view) { ui.view = view; render(); window.scrollTo(0, 0); }
 
 /* ----- Vista: Mes ----- */
-const COLG_PAGOS = '<colgroup><col class="w-pag"><col class="w-con"><col class="w-q"><col class="w-usd"><col class="w-nota"><col class="w-tot"></colgroup>';
+const COLG_PAGOS = '<colgroup><col class="w-pag"><col class="w-con"><col class="w-q"><col class="w-usd"><col class="w-cq"><col class="w-nota"><col class="w-tot"></colgroup>';
 function viewMes() {
   const mes = ui.mes, t = totalesMes(mes);
   const pct = t.total ? Math.round((t.pagado / t.total) * 100) : 0;
@@ -281,8 +282,8 @@ function viewMes() {
     qs.filter((q) => !q.concepto || !cs.some((c) => c.id === q.concepto)).forEach((q) => (filas += filaCuota(mes, q, t.tc, get('conceptos', q.concepto))));
     html += `<section class="rubro" id="rb-${r.id}">
       <div class="rubro-h"><div><h2>${esc(r.nombre)}</h2><div class="desc">${esc(r.desc || '')}</div></div><div class="tot" data-rt="${r.id}">${Q(t.por[r.id])}</div></div>
-      <table class="tbl pagos">${COLG_PAGOS}<thead><tr><th class="c-pag">Pagado</th><th class="c-con">Concepto</th><th class="c-q r">Monto Q</th><th class="c-usd r">Monto $</th><th class="c-nota">Nota</th><th class="c-tot r">Total Q</th></tr></thead><tbody>
-      ${filas || `<tr><td colspan="6" class="empty">Sin conceptos</td></tr>`}
+      <table class="tbl pagos">${COLG_PAGOS}<thead><tr><th class="c-pag">Pagado</th><th class="c-con">Concepto</th><th class="c-q r">Monto Q</th><th class="c-usd r">Monto $</th><th class="c-cq r">$ en Q</th><th class="c-nota">Nota</th><th class="c-tot r">Total Q</th></tr></thead><tbody>
+      ${filas || `<tr><td colspan="7" class="empty">Sin conceptos</td></tr>`}
       </tbody></table>
       <div class="rubro-f"><span>Total ${esc(r.nombre)}</span><b data-rt="${r.id}">${Q(t.por[r.id])}</b></div>
     </section>`;
@@ -297,7 +298,8 @@ function filaPago(mes, c, tc) {
     <td class="c-pag"><button class="chk${p.pagado ? ' on' : ''}" data-act="pagado" aria-pressed="${!!p.pagado}" aria-label="Marcar ${esc(c.nombre)} como pagado">${ic('check')}</button></td>
     <td class="c-con"><span class="con-name">${esc(c.nombre)}</span><span class="con-dia">${c.dia ? 'Vence día ' + esc(c.dia) : ''}</span></td>
     <td class="c-q"><input class="inp money" data-f="q" inputmode="text" placeholder="Monto Q" value="${esc(p.q || '')}" aria-label="Monto en quetzales de ${esc(c.nombre)}"><span class="calc" data-calc="q">${calcTxt(p.q)}</span></td>
-    <td class="c-usd"><input class="inp money" data-f="usd" inputmode="text" placeholder="$" value="${esc(p.usd && p.usd !== '0' ? p.usd : '')}" aria-label="Monto en dólares de ${esc(c.nombre)}"><span class="calc" data-calc="usd">${usdTxt(p.usd, tc)}</span></td>
+    <td class="c-usd"><input class="inp money" data-f="usd" inputmode="text" placeholder="$" value="${esc(p.usd && p.usd !== '0' ? p.usd : '')}" aria-label="Monto en dólares de ${esc(c.nombre)}"><span class="calc" data-calc="usd">${usdTxt(p.usd)}</span></td>
+    <td class="c-cq r"><span class="ro" data-cq>${cqTxt(p.usd, tc)}</span><span class="calc"></span></td>
     <td class="c-nota"><input class="inp" data-f="nota" placeholder="Nota" value="${esc(p.nota || '')}" aria-label="Nota de ${esc(c.nombre)}"><span class="calc"></span></td>
     <td class="c-tot tot-cell" data-tot>${tot ? Q(tot) : '<span class="muted">—</span>'}</td>
   </tr>`;
@@ -308,13 +310,15 @@ function filaCuota(mes, q, tc, con) {
     <td class="c-pag"><button class="chk${p.pagado ? ' on' : ''}" data-act="pagado" aria-pressed="${!!p.pagado}" aria-label="Marcar cuota extraordinaria como pagada">${ic('check')}</button></td>
     <td class="c-con"><span class="con-name">${ic('extra')}${esc(q.desc || 'Cuota extraordinaria')}</span><span class="con-dia">${con ? esc(con.nombre) + ' · ' : ''}Cuota ${n} de ${esc(q.cuotas)}</span></td>
     <td class="c-q r"><span class="ro">${evalExpr(q.q) ? fmtN(evalExpr(q.q)) : '—'}</span><span class="calc"></span></td>
-    <td class="c-usd r"><span class="ro">${u ? '$' + fmtN(u) : ''}</span><span class="calc">${u ? `× ${fmtN(tc)} = ${fmtN(u * tc)}` : ''}</span></td>
+    <td class="c-usd r"><span class="ro">${u ? '$' + fmtN(u) : ''}</span><span class="calc"></span></td>
+    <td class="c-cq r"><span class="ro">${u ? fmtN(u * tc) : ''}</span><span class="calc"></span></td>
     <td class="c-nota"><span class="ro muted">${n === (parseInt(q.cuotas, 10) || 1) ? 'Última cuota' : 'Termina ' + esc(mesCorto(ultimoMes(q)))}</span><span class="calc"></span></td>
     <td class="c-tot tot-cell" data-tot>${Q(tot)}</td>
   </tr>`;
 }
 function calcTxt(s) { const v = evalExpr(s); if (v === null) return '<span class="err-t">Revisa la suma</span>'; return hasOp(s) ? '= ' + fmtN(v) : ''; }
-function usdTxt(s, tc) { const v = evalExpr(s); if (v === null) return '<span class="err-t">Revisa la suma</span>'; return v ? `× ${fmtN(tc)} = ${fmtN(v * tc)}` : ''; }
+function usdTxt(s) { const v = evalExpr(s); if (v === null) return '<span class="err-t">Revisa la suma</span>'; return hasOp(s) ? '= ' + fmtN(v) : ''; }
+function cqTxt(s, tc) { const v = evalExpr(s); return v ? fmtN(v * tc) : ''; }
 
 /* Actualiza totales en pantalla sin redibujar (para no perder el cursor al escribir). */
 function refreshTotals() {
@@ -330,7 +334,8 @@ function refreshTotals() {
     const p = pago(ui.mes, tr.dataset.con) || {}, tot = montoPago(p, t.tc);
     tr.querySelector('[data-tot]').innerHTML = tot ? Q(tot) : '<span class="muted">—</span>';
     tr.querySelector('[data-calc="q"]').innerHTML = calcTxt(p.q);
-    tr.querySelector('[data-calc="usd"]').innerHTML = usdTxt(p.usd, t.tc);
+    tr.querySelector('[data-calc="usd"]').innerHTML = usdTxt(p.usd);
+    tr.querySelector('[data-cq]').textContent = cqTxt(p.usd, t.tc);
     tr.querySelector('[data-f="q"]').classList.toggle('err', evalExpr(p.q) === null);
     tr.querySelector('[data-f="usd"]').classList.toggle('err', evalExpr(p.usd) === null);
   });
