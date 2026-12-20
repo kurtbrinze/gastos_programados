@@ -20,7 +20,7 @@ class PagosWidget : AppWidgetProvider() {
         Actualizar.ahora(context)
     }
 
-    override fun onDisabled(context: Context) = Actualizar.cancelar(context)
+    override fun onDisabled(context: Context) { Actualizar.cancelar(context) }
 
     override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
         dibujar(context, mgr, ids)
