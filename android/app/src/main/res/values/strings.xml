@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Pagos</string>
+    <string name="widget_name">Pagos pendientes</string>
+    <string name="widget_desc">Pagos pendientes del mes con fecha y monto</string>
+</resources>

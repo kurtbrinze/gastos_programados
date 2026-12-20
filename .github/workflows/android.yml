@@ -1,0 +1,72 @@
+name: APK Android (widget de pagos)
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Firma estable entre versiones (para instalar actualizaciones encima de la anterior).
+      # Si hay secretos ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASS se usan; si no, una llave guardada en la caché del repo.
+      - name: Llave guardada
+        uses: actions/cache@v4
+        with:
+          path: ~/firma
+          key: firma-pagos-v1
+
+      - name: Preparar firma
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          mkdir -p ~/firma
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ~/firma/pagos.jks
+            echo "ANDROID_KEYSTORE_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          else
+            if [ ! -f ~/firma/pagos.jks ]; then
+              keytool -genkeypair -keystore ~/firma/pagos.jks -storepass controlpagos -keypass controlpagos \
+                -alias pagos -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Control de Pagos, O=Rinze Studio"
+            fi
+            echo "ANDROID_KEYSTORE_PASS=controlpagos" >> "$GITHUB_ENV"
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$HOME/firma/pagos.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PversionCode=${{ github.run_number }}
+          cp app/build/outputs/apk/release/app-release.apk ../ControlPagos.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ControlPagos-apk
+          path: ControlPagos.apk
+
+      - name: Publicar descarga
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ github.run_number }}
+          name: Widget Android 1.0.${{ github.run_number }}
+          body: |
+            App Android con el widget de pagos pendientes del mes.
+            Descarga ControlPagos.apk en el celular e instálalo (permite instalar apps de esta fuente si lo pide).
+          files: ControlPagos.apk
+          make_latest: true

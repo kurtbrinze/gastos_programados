@@ -1,6 +1,7 @@
 // Cálculo de los pagos del mes con su fecha (igual que la vista "Por fecha" de la app).
 // Lo usa el envío diario de recordatorios.
 export const AVISO_DIAS = 5;
+export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DIAS_C = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const TC_DEF = 8;
@@ -46,13 +47,13 @@ export function itemsMes(col, mes) {
       const p = pago(c.id), q = evalExpr(p.q) || 0, u = evalExpr(p.usd) || 0, monto = q + u * tc;
       if (!monto) return;
       const det = q && u ? `Q${fmtN(q)} + $${fmtN(u)} = Q${fmtN(monto)}` : u ? `$${fmtN(u)} = Q${fmtN(monto)}` : `Q${fmtN(monto)}`;
-      out.push({ con: c.id, nombre: c.nombre, rubro: r.nombre, det, pagado: !!p.pagado, fecha: fecha(diaValido(p.dia) || diaValido(c.dia)) });
+      out.push({ con: c.id, nombre: c.nombre, rubro: r.nombre, monto, det, pagado: !!p.pagado, fecha: fecha(diaValido(p.dia) || diaValido(c.dia)) });
     });
     vivos('cuotas').filter((q) => q.rubro === r.id && q.activo !== false && esMes(q.inicio)).forEach((q) => {
       const n = mesesEntre(q.inicio, mes) + 1, tot = Math.max(1, parseInt(q.cuotas, 10) || 1);
       if (n < 1 || n > tot) return;
       const con = 'q-' + q.id, p = pago(con), c = get('conceptos', q.concepto), monto = (evalExpr(q.q) || 0) + (evalExpr(q.usd) || 0) * tc;
-      out.push({ con, nombre: (q.desc || 'Cuota extraordinaria') + (c ? ' ' + c.nombre : ''), rubro: r.nombre, det: `Q${fmtN(monto)} · cuota ${n} de ${tot}`, pagado: !!p.pagado, fecha: fecha(diaValido(p.dia) || diaValido(c && c.dia)) });
+      out.push({ con, nombre: (q.desc || 'Cuota extraordinaria') + (c ? ' ' + c.nombre : ''), rubro: r.nombre, monto, det: `Q${fmtN(monto)} · cuota ${n} de ${tot}`, pagado: !!p.pagado, fecha: fecha(diaValido(p.dia) || diaValido(c && c.dia)) });
     });
   });
   return out;

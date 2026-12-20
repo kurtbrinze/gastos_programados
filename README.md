@@ -23,3 +23,9 @@ Versiones: ver `CHANGELOG` en `js/app.js` (y Ajustes → Versiones dentro de la 
 - Vista **Por fecha**: pagos del mes con monto, ordenados por día de pago (día del concepto en Parámetros, o el día propio de ese mes). Marcar ahí también marca Pagado en el mes.
 - **Recordatorios push**: cada equipo se suscribe en Ajustes (necesita la clave de sincronización). `api/push.js` guarda la suscripción en Blob (`push/<ns>/`). `api/recordatorios.js` corre a diario con Vercel Cron (14:00 UTC = 8:00 Guatemala) y avisa lo que vence en 5 días y lo que vence hoy sin pagar.
 - Variables de entorno: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`.
+
+## Widget de Android
+
+- Código en `android/` (Kotlin, sin dependencias salvo WorkManager). Pantalla para la clave de sincronización y widget con los pagos pendientes del mes (fecha, monto, total pendiente). Lee `api/widget.js`.
+- GitHub Actions (`.github/workflows/android.yml`) compila el APK firmado en cada cambio de `android/` y lo publica en Releases.
+- Descarga directa: https://github.com/kurtbrinze/gastos_programados/releases/latest/download/ControlPagos.apk

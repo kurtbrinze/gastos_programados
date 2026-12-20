@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Control de Pagos"
+            android:textColor="@color/tx"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Widget de pagos pendientes del mes. Escribe la misma clave de sincronización que usas en la app."
+            android:textColor="@color/tx3"
+            android:textSize="14sp" />
+        <EditText
+            android:id="@+id/clave"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/caja"
+            android:hint="Clave de sincronización"
+            android:inputType="textPassword"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/tx"
+            android:textColorHint="@color/tx3" />
+        <Button
+            android:id="@+id/guardar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/tx"
+            android:text="Guardar y actualizar"
+            android:textAllCaps="false"
+            android:textColor="@color/fondo"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/estado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textColor="@color/tx2"
+            android:textSize="14sp" />
+        <Button
+            android:id="@+id/abrir"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="@color/card"
+            android:text="Abrir Control de Pagos"
+            android:textAllCaps="false"
+            android:textColor="@color/tx" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Para agregar el widget: mantén presionada la pantalla de inicio → Widgets → Pagos → Pagos pendientes. Se actualiza solo cada 30 minutos y al tocar el botón de actualizar del widget."
+            android:textColor="@color/tx3"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>
