@@ -34,8 +34,7 @@ class PagosWidget : AppWidgetProvider() {
             val v = RemoteViews(context.packageName, R.layout.widget)
             if (intent.action != REFRESCAR) {
                 Datos.moverMes(context, if (intent.action == ANTERIOR) -1 else 1)
-                v.setTextViewText(R.id.titulo, "Pendiente · " + Datos.nombreMes(context))
-                v.setTextViewText(R.id.total, "…")
+                v.setTextViewText(R.id.total, encabezado(Datos.nombreMes(context)))
             }
             v.setTextViewText(R.id.sub, "Actualizando…")
             AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(ids(context), v)
@@ -47,6 +46,9 @@ class PagosWidget : AppWidgetProvider() {
         const val REFRESCAR = "com.rinze.pagos.REFRESCAR"
         const val ANTERIOR = "com.rinze.pagos.ANTERIOR"
         const val SIGUIENTE = "com.rinze.pagos.SIGUIENTE"
+
+        /** "enero 2027" → "Pendiente ENERO" (sin montos en el encabezado, por privacidad). */
+        fun encabezado(mesNombre: String) = "Pendiente " + mesNombre.substringBefore(" ").uppercase(java.util.Locale("es"))
 
         private fun ids(c: Context): IntArray =
             AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, PagosWidget::class.java))
@@ -71,16 +73,15 @@ class PagosWidget : AppWidgetProvider() {
             for (id in ids) {
                 val v = RemoteViews(c.packageName, R.layout.widget)
                 if (j == null) {
-                    v.setTextViewText(R.id.titulo, "Pagos pendientes")
-                    v.setTextViewText(R.id.total, "—")
+                    v.setTextViewText(R.id.total, encabezado(Datos.nombreMes(c)))
                     v.setTextViewText(R.id.sub, err)
                     v.setTextViewText(R.id.vacio, if (Datos.clave(c).isEmpty()) "Abre la app Pagos Widget y escribe tu clave de sincronización" else "Toca actualizar para cargar los pagos")
                 } else {
                     val n = j.optJSONArray("items")?.length() ?: 0
-                    v.setTextViewText(R.id.titulo, "Pendiente · " + j.optString("mesNombre"))
-                    v.setTextViewText(R.id.total, j.optString("pendienteTxt", "—"))
+                    v.setTextViewText(R.id.total, encabezado(j.optString("mesNombre")))
                     val hora = SimpleDateFormat("h:mm a", Locale("es", "GT")).format(Date(Datos.actualizado(c)))
-                    val base = "$n por pagar · ${j.optInt("pagados")} de ${j.optInt("total")} pagados · $hora"
+                    val anio = j.optString("mesNombre").substringAfter(" ", "")
+                    val base = "$anio · $n por pagar · ${j.optInt("pagados")} de ${j.optInt("total")} pagados · $hora"
                     v.setTextViewText(R.id.sub, if (err.isNotEmpty()) "$err · $hora" else base)
                     v.setTextViewText(R.id.vacio, "Todo pagado este mes")
                 }
